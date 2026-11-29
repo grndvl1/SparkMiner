@@ -15,12 +15,14 @@ jobs:
         # Representative env per chip family (classic ESP32 / S3 / C3)
         # + OLED variants so display envs get compile coverage
         env: [esp32-2432s028, esp32-s3-devkit, esp32-c3-supermini, esp32-devkit-oled, wemos-lolin32-oled]
+        
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: pip
+          
       - name: Cache PlatformIO
         uses: actions/cache@v4
         with:
@@ -29,8 +31,10 @@ jobs:
           restore-keys: pio-${{ runner.os }}-
       - name: Install PlatformIO
         run: pip install platformio
+        
       - name: Build ${{ matrix.env }}
         run: pio run -e ${{ matrix.env }}
+        
       - name: Upload test build
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
